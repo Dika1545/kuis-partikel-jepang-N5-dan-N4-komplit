@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>日本語助詞マスター - Kuis Partikel Bahasa Jepang N5 & N4 Super Lengkap</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background: #f4f6f9; text-align: center; margin: 0; padding: 20px; color: #2c3e50; }
+    .card { background: white; max-width: 720px; margin: 0 auto; padding: 25px; border-radius: 16px; box-shadow: 0 8px 25px rgba(0,0,0,0.08); }
+    h1 { color: #8e44ad; margin-bottom: 5px; font-size: 26px; }
+    p.sub { color: #7f8c8d; font-size: 14px; margin-top: 0; margin-bottom: 20px; }
+    
+    .btn-primary { background: #8e44ad; color: white; border: none; padding: 12px 24px; font-size: 16px; font-weight: bold; border-radius: 8px; cursor: pointer; transition: 0.2s; }
+    .btn-primary:hover { background: #732d91; }
+    
+    .level-select { margin: 20px 0; }
+    .lvl-btn { background: #f3e5f5; color: #4a148c; border: 2px solid #ce93d8; padding: 10px 18px; margin: 5px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 15px; }
+    .lvl-btn.active { background: #8e44ad; color: white; border-color: #732d91; }
+
+    .dialogue-box { background: #fcf8ff; border-left: 5px solid #8e44ad; padding: 18px; border-radius: 8px; text-align: left; margin-bottom: 20px; line-height: 1.6; }
+    .question-desc { font-size: 15px; font-weight: 600; color: #2c3e50; margin-bottom: 12px; background: #fff3e0; padding: 10px; border-radius: 6px; border-left: 3px solid #f39c12; }
+    .jp-text { font-size: 22px; font-weight: bold; color: #2c3e50; margin-bottom: 4px; }
+    .romaji-text { font-size: 14px; color: #7f8c8d; font-style: italic; margin-bottom: 12px; }
+    .fill-blank { background: #fef9e7; border: 2px dashed #f1c40f; padding: 2px 12px; border-radius: 4px; color: #b7950b; font-weight: bold; }
+
+    .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 15px; }
+    .opt-btn { background: #f8f9fa; border: 2px solid #e9ecef; border-radius: 10px; padding: 14px; text-align: left; cursor: pointer; transition: 0.2s; font-size: 16px; }
+    .opt-btn:hover { background: #f3e5f5; border-color: #ba68c8; }
+    .opt-btn .opt-jp { font-size: 20px; font-weight: bold; color: #8e44ad; display: block; }
+    .opt-btn .opt-roma { font-size: 13px; color: #7f8c8d; font-style: italic; display: block; }
+
+    .feedback { margin-top: 20px; padding: 15px; border-radius: 8px; display: none; text-align: left; }
+    .feedback.correct { background: #d4edda; border: 1px solid #c3e6cb; color: #155724; }
+    .feedback.wrong { background: #f8d7da; border: 1px solid #f5c6cb; color: #721c24; }
+    .explanation { margin-top: 8px; font-size: 14px; color: #2c3e50; line-height: 1.5; }
+
+    .score-board { font-size: 16px; font-weight: bold; margin-bottom: 15px; color: #34495e; display: flex; justify-content: space-between; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <h1>日本語助詞マスター</h1>
+  <p class="sub">Kuis & Pembahasan 100% Super Lengkap Partikel Bahasa Jepang (N5 & N4)</p>
+
+  <div id="setup-screen">
+    <p><b>Pilih Tingkat Level Partikel:</b></p>
+    <div class="level-select">
+      <button id="btn-n5" class="lvl-btn active" onclick="setLevel('N5')">Partikel N5 (15 Soal Complete)</button>
+      <button id="btn-n4" class="lvl-btn" onclick="setLevel('N4')">Partikel N4 (15 Soal Complete)</button>
+    </div>
+    <br>
+    <button class="btn-primary" onclick="startGame()">Mulai Belajar 🚀</button>
+  </div>
+
+  <div id="game-screen" class="hidden">
+    <div class="score-board">
+      <span id="progress-txt">Soal 1 / 15</span>
+      <span id="score-txt">Skor: 0</span>
+    </div>
+
+    <div class="dialogue-box" id="dialogue-container"></div>
+
+    <p style="text-align:left; font-weight:bold; margin-bottom:8px;">Pilih Partikel yang Tepat (A/B/C/D):</p>
+    <div class="options-grid" id="options-container"></div>
+
+    <div id="feedback-box" class="feedback">
+      <strong id="feedback-title"></strong>
+      <div class="explanation" id="explanation-txt"></div>
+      <br>
+      <button class="btn-primary" id="next-btn" onclick="nextQuestion()">Soal Berikutnya ➔</button>
+    </div>
+  </div>
+
+  <div id="result-screen" class="hidden">
+    <h2>Latihan Selesai! 🎉</h2>
+    <p style="font-size: 20px;">Skor Akhir Anda: <b id="final-score" style="color:#8e44ad;">0</b> / 100</p>
+    <p id="result-msg"></p>
+    <button class="btn-primary" onclick="resetGame()">Coba Lagi ↺</button>
+  </div>
+</div>
+
+<script>
+  const particleDatabase = {
+    N5: [
+      {
+        desc: "Partikel ini menunjukkan lokasi/tempat di mana seseorang tinggal atau berada.",
+        sentenceJp: "私はジャカルタ [ ___ ] 住んでいます。",
+        sentenceRoma: "Watashi wa Jakaruta [ ___ ] sunde imasu.",
+        sentenceId: "Saya tinggal di Jakarta.",
+        options: [
+          { key: "A", jp: "に", roma: "Ni", correct: true },
+          { key: "B", jp: "で", roma: "De", correct: false },
+          { key: "C", jp: "を", roma: "Wo", correct: false },
+          { key: "D", jp: "へ", roma: "E", correct: false }
+        ],
+        exp: "<b>Jawaban Benar: に (Ni)</b><br>Partikel <b>に (Ni)</b> digunakan untuk menunjukkan titik keberadaan/tempat tinggal."
+      },
+      {
+        desc: "Partikel ini menunjukkan lokasi/tempat dilakukannya suatu kegiatan atau aksi aktif.",
+        sentenceJp: "図書館 [ ___ ] 本を読みます。",
+        sentenceRoma: "Toshokan [ ___ ] hon o yomimasu.",
+        sentenceId: "Membaca buku di perpustakaan.",
+        options: [
+          { key: "A", jp: "に", roma: "Ni", correct: false },
+          { key: "B", jp: "で", roma: "De", correct: true },
+          { key: "C", jp: "が", roma: "Ga", correct: false },
+          { key: "D", jp: "と", roma: "To", correct: false }
+        ],
+        exp: "<b>Jawaban Benar: で (De)</b><br>Partikel <b>で (De)</b> menandai tempat terjadinya suatu aktivitas/kegiatan aktif."
+      },
+      {
+        desc: "Partikel ini menandai objek langsung yang dikenai kata kerja transitif (tindakan).",
+        sentenceJp: "毎朝、コーヒー [ ___ ] 飲みます。",
+        sentenceRoma: "Maiasa, kōhī [ ___ ] nomimasu.",
+        sentenceId: "Setiap pagi minum kopi.",
+        options: [
+          { key: "A", jp: "は", roma: "Wa", correct: false },
+          { key: "B", jp: "を", roma: "Wo", correct: true },
+          { key: "C", jp: "に", roma: "Ni", correct: false },
+          { key: "D", jp: "も", roma: "Mo", correct: false }
+        ],
+        exp: "<b>Jawaban Benar: を (Wo/O)</b><br>Partikel <b>を (Wo)</b> berfungsi menghubungkan objek benda dengan kata kerja aksi."
+      },
+      {
+        desc: "Partikel ini menunjukkan tujuan pergerakan/arah ke suatu tempat.",
+        sentenceJp: "明日、日本 [ ___ ] 行きます。",
+        sentenceRoma: "Ashita, Nihon [ ___ ] ikimasu.",
+        sentenceId: "Besok akan pergi ke Jepang.",
+        options: [
+          { key: "A", jp: "へ", roma: "E", correct: true },
+          { key: "B", jp: "を", roma: "Wo", correct: false },
+          { key: "C", jp: "から", roma: "Kara", correct: false },
+          { key: "D", jp: "で", roma: "De", correct: false }
+        ],
+        exp: "<b>Jawaban Benar: へ (E) / に (Ni)</b><br>Partikel <b>へ (E)</b> menandai arah atau tujuan pergerakan ke suatu tempat."
+      },
+      {
+        desc: "Partikel ini menunjukkan sarana, alat, atau transportasi yang digunakan.",
+        sentenceJp: "電車 [ ___ ] 会社へ行きます。",
+        sentenceRoma: "Densha [ ___ ] kaisha e ikimasu.",
+        sentenceId: "Pergi ke kantor dengan/menggunakan kereta.",
+        options: [
+          { key: "A", jp: "に", roma: "Ni", correct: false },
+          { key: "B", jp: "で", roma: "De", correct: true },
+          { key: "C", jp: "と", roma: "To", correct: false },
+          { key: "D", jp: "へ", roma: "E", correct: false }
+        ],
+        exp: "<b>Jawaban Benar: で (De)</b><br>Partikel <b>で (De)</b> berfungsi menunjukkan metode, alat, atau kendaraan yang digunakan."
+      },
+      {
+        desc: "Partikel ini menunjukkan lawan bicara atau teman saat melakukan kegiatan bersama.",
+        sentenceJp: "友達 [ ___ ] 映画を見ました。",
+        sentenceRoma: "Tomodachi [ ___ ] eiga o mimashita.",
+        sentenceId: "Nonton film bersama teman.",
+        options: [
+          { key: "A", jp: "と", roma: "To", correct: true },
+          { key: "B", jp: "に", roma: "Ni", correct: false },
+          { key: "C", jp: "で", roma: "De", correct: false },
+          { key: "D", jp: "を", roma: "Wo", correct: false }
+        ],
+        exp: "<b>Jawaban Benar: と (To)</b><br>Partikel <b>と (To)</b> berarti 'bersama/dengan' saat digunakan bersama lawan bicara."
+      },
+      {
+        desc: "Partikel ini menunjukkan batas awal waktu atau titik awal tempat ('dari').",
+        sentenceJp: "仕事は 9時 [ ___ ] 始まります。",
+        sentenceRoma: "Shigoto wa ku-ji [ ___ ] hajimarimasu.",
+        sentenceId: "Pekerjaan dimulai dari jam 9.",
+        options: [
+          { key: "A", jp: "まで", roma: "Made", correct: false },
+          { key: "B", jp: "から", roma: "Kara", correct: true },
+          { key: "C", jp: "に", roma: "Ni", correct: false },
+          { key: "D", jp: "で", roma: "De", correct: false }
+        ],
+        exp: "<b>Jawaban Benar: から (Kara)</b><br>Partikel <b>から (Kara)</b> berarti 'dari', menandai titik awal waktu atau lokasi."
+      },
+      {
+        desc: "Partikel ini menunjukkan batas akhir waktu atau titik akhir tempat ('sampai').",
+        sentenceJp: "月曜日から 金曜日 [ ___ ] 働きます。",
+        sentenceRoma: "Getsuyōbi kara kin'yōbi [ ___ ] hatarakimasu.",
+        sentenceId: "Bekerja dari hari Senin sampai hari Jumat.",
+        options: [
+          { key: "A", jp: "まで", roma: "Made", correct: true },
+          { key: "B", jp: "から", roma: "Kara", correct: false },
+          { key: "C", jp: "に", roma: "Ni", correct: false },
+          { key: "D", jp: "へ", roma: "E", correct: false }
+        ],
+        exp: "<b>Jawaban Benar: まで (Made)</b><br>Partikel <b>まで (Made)</b> berarti 'sampai/hingga', menunjukkan batas akhir dari waktu atau ruang."
+      },
+      {
+        desc: "Partikel ini menunjukkan kepemilikan atau menghubungkan dua kata benda.",
+        sentenceJp: "これは 私 [ ___ ] 本です。",
+        sentenceRoma: "Kore wa watashi [ ___ ] hon desu.",
+        sentenceId: "Ini adalah buku milik saya.",
+        options: [
+          { key: "A", jp: "は", roma: "Wa", correct: false },
+          { key: "B", jp: "の", roma: "No", correct: true },
+          { key: "C", jp: "が", roma: "Ga", correct: false },
+          { key: "D", jp: "を", roma: "Wo", correct: false }
+        ],
+        exp: "<b>Jawaban Benar: の (No)</b><br>Partikel <b>の (No)</b> menghubungkan dua kata benda untuk menerangkan kepemilikan."
+      },
+      {
+        desc: "Partikel penanda subjek utama atau keberadaan benda/keadaan.",
+        sentenceJp: "部屋に テレビ [ ___ ] あります。",
+        sentenceRoma: "Heya ni terebi [ ___ ] arimasu.",
+        sentenceId: "Di kamar ada TV.",
+        options: [
+          { key: "A", jp: "が", roma: "Ga", correct: true },
+          { key: "B", jp: "を", roma: "Wo", correct: false },
+          { key: "C", jp: "は", roma: "Wa", correct: false },
+          { key: "D", jp: "で", roma: "De", correct: false }
+        ],
+        exp: "<b>Jawaban Benar: が (Ga)</b><br>Partikel <b>が (Ga)</b> menunjuk subjek eksplisit bersama kata keberadaan (<i>arimasu/imasu</i>)."
+      },
+      {
+        desc: "Partikel ini menunjukkan kesamaan atau penambahan ('juga / pun').",
+        sentenceJp: "田中さんは学生です。私 [ ___ ] 学生です。",
+        sentenceRoma: "Tanaka-san wa gakusei desu. Watashi [ ___ ] gakusei desu.",
+        sentenceId: "Sdr. Tanaka adalah siswa. Saya juga siswa.",
+        options: [
+          { key: "A", jp: "は", roma: "Wa", correct: false },
+          { key: "B", jp: "も", roma: "Mo", correct: true },
+          { key: "C", jp: "が", roma: "Ga", correct: false },
+          { key: "D", jp: "の", roma: "No", correct: false }
+        ],
+        exp: "<b>Jawaban Benar: も (Mo)</b><br>Partikel <b>も (Mo)</b> menggantikan は/が untuk menyatakan kesamaan hal ('juga')."
+      },
+      {
+        desc: "Partikel di akhir kalimat sebagai penanda pertanyaan (?) atau pilihan 'atau'.",
+        sentenceJp: "これは 何です [ ___ ] 。",
+        sentenceRoma: "Kore wa nan desu [ ___ ] .",
+        sentenceId: "Ini apa?",
+        options: [
+          { key: "A", jp: "ね", roma: "Ne", correct: false },
+          { key: "B", jp: "よ", roma: "Yo", correct: false },
+          { key: "C", jp: "か", roma: "Ka", correct: true },
+          { key: "D", jp: "わ", roma: "Wa", correct: false }
+        ],
+        exp: "<b>Jawaban Benar: か (Ka)</b><br>Partikel <b>か (Ka)</b> diletakkan di akhir kalimat untuk membuat kalimat tanya."
+      },
+      {
+        desc: "Partikel di akhir kalimat untuk meminta persetujuan / konfirmasi ('kan? / ya?').",
+        sentenceJp: "今日は いい 天気です [ ___ ] 。",
+        sentenceRoma: "Kyō wa ii tenki desu [ ___ ] .",
+        sentenceId: "Hari ini cuacanya bagus ya.",
+        options: [
+          { key: "A", jp: "ね", roma: "Ne", correct: true },
+          { key: "B", jp: "よ", roma: "Yo", correct: false },
+          { key: "C", jp: "か", roma: "Ka", correct: false },
+          { key: "D", jp: "の", roma: "No", correct: false }
+        ],
+        exp: "<b>Jawaban Benar: ね (Ne)</b><br>Partikel <b>ね (Ne)</b> digunakan saat meminta persetujuan dari lawan bicara."
+      },
+      {
+        desc: "Partikel di akhir kalimat untuk memberikan informasi baru / penekanan ('lho!').",
+        sentenceJp: "明日は 休みです [ ___ ] 。",
+        sentenceRoma: "Ashita wa yasumi desu [ ___ ] .",
+        sentenceId: "Besok libur lho!",
+        options: [
+          { key: "A", jp: "ね", roma: "Ne", correct: false },
+          { key: "B", jp: "よ", roma: "Yo", correct: true },
+          { key: "C", jp: "か", roma: "Ka", correct: false },
+          { key: "D", jp: "と", roma: "To", correct: false }
+        ],
+        exp: "<b>Jawaban Benar: よ (Yo)</b><br>Partikel akhir <b>よ (Yo)</b> memberitahukan hal baru yang belum diketahui lawan bicara."
+      },
+      {
+        desc: "Partikel ini menunjukkan titik waktu yang spesifik (jam, tanggal, hari).",
+        sentenceJp: "毎朝 7時 [ ___ ] 起きます。",
+        sentenceRoma: "Maiasa shichi-ji [ ___ ] okimasu.",
+        sentenceId: "Setiap pagi bangun pada jam 7.",
+        options: [
+          { key: "A", jp: "に", roma: "Ni", correct: true },
+          { key: "B", jp: "で", roma: "De", correct: false },
+          { key: "C", jp: "を", roma: "Wo", correct: false },
+          { key: "D", jp: "へ", roma: "E", correct: false }
+        ],
+        exp: "<b>Jawaban Benar: に (Ni)</b><br>Gunakan <b>に (Ni)</b> untuk angka waktu yang pasti/spesifik."
+      }
+    ],
+    N4: [
+      {
+        desc: "Partikel ini menunjukkan batas waktu paling lambat / tenggat waktu ('paling lambat sebelum').",
+        sentenceJp: "レポートは 金曜日 [ ___ ] 出してください。",
+        sentenceRoma: "Repōto wa kin'yōbi [ ___ ] dashite kudasai.",
+        sentenceId: "Kumpulkan laporan paling lambat sebelum hari Jumat.",
+        options: [
+          { key: "A", jp: "まで", roma: "Made", correct: false },
+          { key: "B", jp: "までに", roma: "Made ni", correct: true },
+          { key: "C", jp: "から", roma: "Kara", correct: false },
+          { key: "D", jp: "に", roma: "Ni", correct: false }
+        ],
+        exp: "<b>Jawaban Benar: までに (Made ni)</b><br>Partikel <b>までに (Made ni)</b> berarti 'deadline/paling lambat sebelum'."
+      },
+      {
+        desc: "Partikel ini menunjukkan ruang, jalan, atau area yang dilalui/dilewati saat bergerak.",
+        sentenceJp: "毎朝、公園 [ ___ ] 散歩します。",
+        sentenceRoma: "Maiasa, kōen [ ___ ] sanpo shimasu.",
+        sentenceId: "Setiap pagi jalan-jalan melewati/di sekitar taman.",
+        options: [
+          { key: "A", jp: "で", roma: "De", correct: false },
+          { key: "B", jp: "を", roma: "Wo", correct: true },
+          { key: "C", jp: "に", roma: "Ni", correct: false },
+          { key: "D", jp: "へ", roma: "E", correct: false }
+        ],
+        exp: "<b>Jawaban Benar: を (Wo/O)</b><br>Pada N4, <b>を (Wo)</b> juga menandai area yang dilewati/dilalui kata kerja pergerakan."
+      },
+      {
+        desc: "Partikel ini menunjukkan kutipan langsung atau hal yang dipikirkan/dikatakan ('bahwa / berkata...').",
+        sentenceJp: "田中さんは「明日休みます」[ ___ ] 言いました。",
+        sentenceRoma: "Tanaka-san wa \"Ashita yasumimasu\" [ ___ ] iimashita.",
+        sentenceId: "Sdr. Tanaka berkata bahwa besok libur.",
+        options: [
+          { key: "A", jp: "と", roma: "To", correct: true },
+          { key: "B", jp: "に", roma: "Ni", correct: false },
+          { key: "C", jp: "を", roma: "Wo", correct: false },
+          { key: "D", jp: "で", roma: "De", correct: false }
+        ],
+        exp: "<b>Jawaban Benar: と (To)</b><br>Partikel kutipan <b>と (To)</b> menandai isi ucapan atau pikiran."
+      },
+      {
+        desc: "Partikel ini menunjukkan perbandingan antar dua hal ('daripada...').",
+        sentenceJp: "りんご [ ___ ] みかんのほうが 好きです。",
+        sentenceRoma: "Ringo [ ___ ] mikan no hō ga suki desu.",
+        sentenceId: "Saya lebih suka jeruk daripada apel.",
+        options: [
+          { key: "A", jp: "より", roma: "Yori", correct: true },
+          { key: "B", jp: "ほど", roma: "Hodo", correct: false },
+          { key: "C", jp: "ほう", roma: "Hō", correct: false },
+          { key: "D", jp: "から", roma: "Kara", correct: false }
+        ],
+        exp: "<b>Jawaban Benar: より (Yori)</b><br>Dalam pola perbandingan, <b>より (Yori)</b> berarti 'daripada'."
+      },
+      {
+        desc: "Partikel ini menunjukkan alasan/sebab karena kondisi alam atau kejadian luar kendali.",
+        sentenceJp: "大雨 [ ___ ] 電車が 止まりました。",
+        sentenceRoma: "Ōame [ ___ ] densha ga tomarimashita.",
+        sentenceId: "Kereta berhenti karena hujan deras.",
+        options: [
+          { key: "A", jp: "で", roma: "De", correct: true },
+          { key: "B", jp: "に", roma: "Ni", correct: false },
+          { key: "C", jp: "から", roma: "Kara", correct: false },
+          { key: "D", jp: "を", roma: "Wo", correct: false }
+        ],
+        exp: "<b>Jawaban Benar: で (De)</b><br>Partikel <b>で (De)</b> setelah kata benda berfungsi menunjukkan alasan/sebab hal tak terduga."
+      },
+      {
+        desc: "Partikel ini menunjukkan pengubahan status/hasil perubahan kondisi ('menjadi').",
+        sentenceJp: "将来、医者 [ ___ ] なりたいです。",
+        sentenceRoma: "Shōrai, isha [ ___ ] naritai desu.",
+        sentenceId: "Di masa depan ingin menjadi dokter.",
+        options: [
+          { key: "A", jp: "に", roma: "Ni", correct: true },
+          { key: "B", jp: "を", roma: "Wo", correct: false },
+          { key: "C", jp: "で", roma: "De", correct: false },
+          { key: "D", jp: "と", roma: "To", correct: false }
+        ],
+        exp: "<b>Jawaban Benar: に (Ni)</b><br>Digunakan bersama kata kerja <i>narimasu</i> (menjadi): <i>[Kata Benda] + になります</i>."
+      },
+      {
+        desc: "Partikel penanda perbandingan 'tidak sampai / tidak se-...' dalam kalimat negatif.",
+        sentenceJp: "今日は 昨日 [ ___ ] 寒くないです。",
+        sentenceRoma: "Kyō wa kinō [ ___ ] samukunai desu.",
+        sentenceId: "Hari ini tidak sedingin kemarin.",
+        options: [
+          { key: "A", jp: "ほど", roma: "Hodo", correct: true },
+          { key: "B", jp: "より", roma: "Yori", correct: false },
+          { key: "C", jp: "だけ", roma: "Dake", correct: false },
+          { key: "D", jp: "しか", roma: "Shika", correct: false }
+        ],
+        exp: "<b>Jawaban Benar: ほど (Hodo)</b><br>Pola <i>[A] wa [B] hodo [Negatif]</i> berarti '[A] tidak se-[Sifat] [B]'."
+      },
+      {
+        desc: "Partikel pembatasan eksklusif ('hanya / cuma') dan WAJIB diikuti bentuk negatif.",
+        sentenceJp: "財布の中に 100円 [ ___ ] ありません。",
+        sentenceRoma: "Saifu no naka ni hyaku-en [ ___ ] arimasen.",
+        sentenceId: "Di dalam dompet hanya ada 100 Yen (tidak ada selain itu).",
+        options: [
+          { key: "A", jp: "しか", roma: "Shika", correct: true },
+          { key: "B", jp: "だけ", roma: "Dake", correct: false },
+          { key: "C", jp: "も", roma: "Mo", correct: false },
+          { key: "D", jp: "ばかり", roma: "Bakari", correct: false }
+        ],
+        exp: "<b>Jawaban Benar: しか (Shika)</b><br>Partikel <b>しか (Shika)</b> wajib berpasangan dengan bentuk negatif (<i>arimasen/nai</i>)."
+      },
+      {
+        desc: "Partikel ini menunjukkan penerima tindakan ('kepada/untuk').",
+        sentenceJp: "親切にしてくれた 田中さん [ ___ ] お礼を言いました。",
+        sentenceRoma: "Shinsetsu ni shite kureta Tanaka-san [ ___ ] orei o iimashita.",
+        sentenceId: "Mengucapkan terima kasih kepada sdr. Tanaka yang telah berbuat baik.",
+        options: [
+          { key: "A", jp: "に", roma: "Ni", correct: true },
+          { key: "B", jp: "を", roma: "Wo", correct: false },
+          { key: "C", jp: "で", roma: "De", correct: false },
+          { key: "D", jp: "から", roma: "Kara", correct: false }
+        ],
+        exp: "<b>Jawaban Benar: に (Ni)</b><br>Menunjukkan sasaran/penerima tindakan dari kata kerja."
+      },
+      {
+        desc: "Partikel ini menunjukkan permulaan topik yang disertai kontras/penekanan.",
+        sentenceJp: "日本語は 難しいですが、勉強 [ ___ ] 面白いです。",
+        sentenceRoma: "Nihongo wa muzukashii desu ga, benkyō [ ___ ] omoshiroi desu.",
+        sentenceId: "Bahasa Jepang sulit, tetapi belajar(nya) menarik.",
+        options: [
+          { key: "A", jp: "は", roma: "Wa", correct: true },
+          { key: "B", jp: "を", roma: "Wo", correct: false },
+          { key: "C", jp: "に", roma: "Ni", correct: false },
+          { key: "D", jp: "で", roma: "De", correct: false }
+        ],
+        exp: "<b>Jawaban Benar: は (Wa)</b><br>Partikel <b>は (Wa)</b> juga sering digunakan untuk penekanan kontras/perbandingan."
+      },
+      {
+        desc: "Partikel yang menawarkan saran/alternatif santai ('seperti... atau sejenisnya').",
+        sentenceJp: "ちょっと お茶 [ ___ ] 飲みませんか。",
+        sentenceRoma: "Chotto ocha [ ___ ] nomimasen ka.",
+        sentenceId: "Mau minum teh atau sejenisnya sebentar?",
+        options: [
+          { key: "A", jp: "でも", roma: "Demo", correct: true },
+          { key: "B", jp: "しか", roma: "Shika", correct: false },
+          { key: "C", jp: "ほど", roma: "Hodo", correct: false },
+          { key: "D", jp: "から", roma: "Kara", correct: false }
+        ],
+        exp: "<b>Jawaban Benar: でも (Demo)</b><br>Dalam N4, <b>でも (Demo)</b> setelah kata benda berfungsi memberikan usulan contoh ringan."
+      },
+      {
+        desc: "Partikel pertentangan / kekecewaan yang berarti 'padahal / walaupun'.",
+        sentenceJp: "たくさん 勉強した [ ___ ] 、テストの 点数が 低かったです。",
+        sentenceRoma: "Takusan benkyō shita [ ___ ] , tesuto no tensū ga hikukatta desu.",
+        sentenceId: "Padahal sudah belajar banyak, tapi nilai tesnya rendah.",
+        options: [
+          { key: "A", jp: "のに", roma: "Noni", correct: true },
+          { key: "B", jp: "ので", roma: "Node", correct: false },
+          { key: "C", jp: "から", roma: "Kara", correct: false },
+          { key: "D", jp: "けれどもの", roma: "Keredomo", correct: false }
+        ],
+        exp: "<b>Jawaban Benar: のに (Noni)</b><br>Partikel <b>のに (Noni)</b> menunjukkan kekecewaan atau rasa di luar dugaan ('padahal...')."
+      },
+      {
+        desc: "Partikel penjelas alasan sebab-akibat yang sifatnya sopan dan objektif ('karena').",
+        sentenceJp: "雨が 降っている [ ___ ] 、傘を 持って行きます。",
+        sentenceRoma: "Ame ga futte iru [ ___ ] , kasa o motte ikimasu.",
+        sentenceId: "Karena sedang hujan, saya akan membawa payung.",
+        options: [
+          { key: "A", jp: "ので", roma: "Node", correct: true },
+          { key: "B", jp: "のに", roma: "Noni", correct: false },
+          { key: "C", jp: "から", roma: "Kara", correct: false },
+          { key: "D", jp: "まで", roma: "Made", correct: false }
+        ],
+        exp: "<b>Jawaban Benar: ので (Node)</b><br>Partikel <b>ので (Node)</b> berarti 'karena', digunakan untuk menyatakan alasan secara sopan."
+      },
+      {
+        desc: "Partikel pembatasan positif yang berarti 'hanya / cuma' (diikuti kalimat positif).",
+        sentenceJp: "ひらがな [ ___ ] 書くことができます。",
+        sentenceRoma: "Hiragana [ ___ ] kaku koto ga dekimasu.",
+        sentenceId: "Hanya bisa menulis Hiragana.",
+        options: [
+          { key: "A", jp: "だけ", roma: "Dake", correct: true },
+          { key: "B", jp: "しか", roma: "Shika", correct: false },
+          { key: "C", jp: "ほど", roma: "Hodo", correct: false },
+          { key: "D", jp: "より", roma: "Yori", correct: false }
+        ],
+        exp: "<b>Jawaban Benar: だけ (Dake)</b><br>Partikel <b>だけ (Dake)</b> menyatakan batasan ('hanya') dengan bentuk kalimat positif."
+      },
+      {
+        desc: "Partikel yang menunjukkan kegiatan berulang-ulang yang terus dilakukan ('hanya... saja/melulu').",
+        sentenceJp: "弟は ゲーム [ ___ ] しています。",
+        sentenceRoma: "Otōto wa gēmu [ ___ ] shite imasu.",
+        sentenceId: "Adik laki-laki main game terus-menerus.",
+        options: [
+          { key: "A", jp: "ばかり", roma: "Bakari", correct: true },
+          { key: "B", jp: "だけ", roma: "Dake", correct: false },
+          { key: "C", jp: "しか", roma: "Shika", correct: false },
+          { key: "D", jp: "ほど", roma: "Hodo", correct: false }
+        ],
+        exp: "<b>Jawaban Benar: ばかり (Bakari)</b><br>Partikel <b>ばかり (Bakari)</b> digunakan saat seseorang melakukan suatu hal terus-menerus/melulu."
+      }
+    ]
+  };
+
+  let selectedLevel = 'N5';
+  let currentQuestions = [];
+  let currentIndex = 0;
+  let score = 0;
+
+  function setLevel(lvl) {
+    selectedLevel = lvl;
+    document.querySelectorAll('.lvl-btn').forEach(btn => btn.classList.remove('active'));
+    document.getElementById(`btn-${lvl.toLowerCase()}`).classList.add('active');
+  }
+
+  function startGame() {
+    currentQuestions = [...particleDatabase[selectedLevel]];
+    currentIndex = 0;
+    score = 0;
+
+    document.getElementById('setup-screen').classList.add('hidden');
+    document.getElementById('result-screen').classList.add('hidden');
+    document.getElementById('game-screen').classList.remove('hidden');
+
+    loadQuestion();
+  }
+
+  function loadQuestion() {
+    document.getElementById('feedback-box').style.display = 'none';
+    
+    const q = currentQuestions[currentIndex];
+    document.getElementById('progress-txt').innerText = `Soal ${currentIndex + 1} / ${currentQuestions.length}`;
+    document.getElementById('score-txt').innerText = `Skor: ${score}`;
+
+    let html = `
+      <div class="question-desc">💡 <b>Fungsi:</b> ${q.desc}</div>
+      <div style="margin-bottom: 10px;">
+        <div class="jp-text">${q.sentenceJp.replace('[ ___ ]', '<span class="fill-blank"> [ ? ] </span>')}</div>
+        <div class="romaji-text">${q.sentenceRoma}</div>
+        <div style="font-size:13px; color:#27ae60; font-weight:bold;">Arti: "${q.sentenceId}"</div>
+      </div>
+    `;
+    document.getElementById('dialogue-container').innerHTML = html;
+
+    const optionsContainer = document.getElementById('options-container');
+    optionsContainer.innerHTML = '';
+
+    q.options.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'opt-btn';
+      btn.onclick = () => checkAnswer(opt, q);
+      btn.innerHTML = `
+        <strong style="color:#8e44ad;">${opt.key}.</strong>
+        <span class="opt-jp">${opt.jp}</span>
+        <span class="opt-roma">(${opt.roma})</span>
+      `;
+      optionsContainer.appendChild(btn);
+    });
+  }
+
+  function checkAnswer(selectedOpt, question) {
+    const feedbackBox = document.getElementById('feedback-box');
+    const title = document.getElementById('feedback-title');
+    const exp = document.getElementById('explanation-txt');
+
+    document.querySelectorAll('.opt-btn').forEach(b => b.disabled = true);
+
+    if (selectedOpt.correct) {
+      score += Math.round(100 / currentQuestions.length);
+      feedbackBox.className = 'feedback correct';
+      title.innerText = '✅ JAWABAN BENAR!';
+    } else {
+      feedbackBox.className = 'feedback wrong';
+      title.innerText = '❌ JAWABAN KURANG TEPAT!';
+    }
+
+    exp.innerHTML = `${question.exp}`;
+    feedbackBox.style.display = 'block';
+  }
+
+  function nextQuestion() {
+    currentIndex++;
+    if (currentIndex < currentQuestions.length) {
+      loadQuestion();
+    } else {
+      showResult();
+    }
+  }
+
+  function showResult() {
+    document.getElementById('game-screen').classList.add('hidden');
+    document.getElementById('result-screen').classList.remove('hidden');
+
+    document.getElementById('final-score').innerText = score;
+    let msg = "";
+    if (score >= 80) msg = "Sempurna! Penguasaan partikel N5 & N4 kamu sudah 100% mantap! 👏";
+    else if (score >= 50) msg = "Bagus! Teruskan latihan dan cermati baik-baik perbedaan tiap fungsi partikelnya! 💪";
+    else msg = "Jangan berkecil hati! Pelajari kembali penjelasan fungsi partikel di atas dan coba lagi! 🔥";
+    
+    document.getElementById('result-msg').innerText = msg;
+  }
+
+  function resetGame() {
+    document.getElementById('setup-screen').classList.remove('hidden');
+    document.getElementById('result-screen').classList.add('hidden');
+  }
+</script>
+
+</body>
+</html>
